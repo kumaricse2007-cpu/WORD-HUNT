@@ -1,0 +1,11 @@
+{
+  "name": "Word Hunt - English Word Puzzle",
+  "short_name": "Word Hunt",
+  "description": "Find hidden English words and beat your best score.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f4f5ff",
+  "theme_color": "#5146e5",
+  "icons": [{"src":"icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any maskable"}]
+}

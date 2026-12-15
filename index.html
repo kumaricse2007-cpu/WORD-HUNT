@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#5146e5">
+<meta name="description" content="A fun English word hunt puzzle game.">
+<link rel="manifest" href="manifest.json">
+<title>Word Hunt</title>
+<style>
+:root{--bg:#f4f5ff;--ink:#202044;--muted:#6c6c88;--purple:#5146e5;--purple2:#776cf6;--card:#fff;--green:#168a61;--line:#e6e6f3}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(160deg,#eef0ff,#fafaff 55%,#f1f5ff);font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:var(--ink);min-height:100vh}
+header{background:linear-gradient(120deg,#5146e5,#8176ff);color:white;padding:22px 18px 26px;border-radius:0 0 28px 28px;box-shadow:0 8px 24px #5146e533}
+.top{max-width:720px;margin:auto;display:flex;align-items:center;justify-content:space-between;gap:10px}.brand{font-weight:900;font-size:25px;letter-spacing:.2px}.tag{font-size:12px;opacity:.9}
+main{max-width:720px;margin:18px auto;padding:0 14px 30px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px;box-shadow:0 6px 22px #37376b0b;margin-bottom:14px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}.stat{background:#f5f4ff;border-radius:14px;padding:10px;text-align:center}.stat small{display:block;color:var(--muted);font-size:11px}.stat strong{font-size:21px}
+.controls{display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:space-between}.selects{display:flex;gap:8px;flex-wrap:wrap}
+select,button{font:inherit;border:0;border-radius:12px;padding:11px 13px}select{background:#f1f0ff;color:var(--ink);border:1px solid #dedcff}
+button{background:var(--purple);color:white;font-weight:700;cursor:pointer;box-shadow:0 3px 9px #5146e52a}button.secondary{background:#eeedff;color:var(--purple);box-shadow:none}button:disabled{opacity:.45;cursor:not-allowed}
+h2{font-size:17px;margin:0 0 12px}.hintline{color:var(--muted);font-size:13px;margin:10px 0 0;min-height:19px}
+.grid{display:grid;gap:5px;touch-action:pan-y;user-select:none;-webkit-user-select:none}.cell{aspect-ratio:1;display:grid;place-items:center;border-radius:9px;background:#f0efff;color:#282653;font-weight:800;font-size:clamp(13px,3.7vw,20px);border:1px solid #e1dfff;cursor:pointer;touch-action:manipulation}.cell.selected{background:#bdb8ff;border-color:#766bfa}.cell.found{background:#d8f5e9;color:#08734e;border-color:#9fe2c6}.cell.hint{outline:3px solid #ffbf47}
+.wordlist{display:flex;gap:8px;flex-wrap:wrap}.word{padding:7px 10px;background:#f4f4fa;border-radius:10px;font-weight:700;font-size:13px;color:#555572}.word.done{background:#dcf6eb;color:#137a55;text-decoration:line-through}
+.message{font-weight:700;color:var(--green);min-height:22px;margin-top:10px}.leader-row{display:flex;justify-content:space-between;padding:9px 2px;border-bottom:1px solid var(--line);font-size:14px}.leader-row:last-child{border:0}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:12px}
+.overlay{position:fixed;inset:0;background:#17163899;display:none;place-items:center;padding:20px}.modal{background:white;border-radius:22px;padding:24px;max-width:360px;width:100%;text-align:center}.modal h2{font-size:23px}
+@media(min-width:600px){main{padding-top:8px}.game-layout{display:grid;grid-template-columns:1.1fr .9fr;gap:14px}.game-layout .panel{margin:0}}
+</style>
+</head>
+<body>
+<header><div class="top"><div><div class="brand">🔎 Word Hunt</div><div class="tag">Find the hidden words. Beat your best score!</div></div><div class="tag">ENGLISH EDITION</div></div></header>
+<main>
+<section class="panel">
+ <div class="stats">
+  <div class="stat"><small>SCORE</small><strong id="score">0</strong></div>
+  <div class="stat"><small>TIME LEFT</small><strong id="timer">03:00</strong></div>
+  <div class="stat"><small>WORDS FOUND</small><strong id="progress">0/5</strong></div>
+ </div>
+ <div class="controls" style="margin-top:14px">
+  <div class="selects">
+   <select id="level" aria-label="Choose level"><option value="0">Level 1 · Beginner</option><option value="1">Level 2 · Intermediate</option><option value="2">Level 3 · Advanced</option></select>
+  </div>
+  <div class="selects"><button class="secondary" id="hintBtn">💡 Hint</button><button id="newBtn">New game</button></div>
+ </div>
+ <p class="hintline" id="hintText">Select letters in a straight line to find a word. Words can go in any direction.</p>
+</section>
+<div class="game-layout">
+ <section class="panel">
+  <h2>Letter grid</h2>
+  <div id="grid" class="grid" aria-label="Word puzzle grid"></div>
+  <div class="message" id="message" aria-live="polite"></div>
+ </section>
+ <section class="panel">
+  <h2>Find these words</h2>
+  <div id="words" class="wordlist"></div>
+  <p class="hintline">Tap the first letter, then the last letter of a word. You can also drag across the letters.</p>
+ </section>
+</div>
+<section class="panel" style="margin-top:14px">
+ <div class="controls"><h2 style="margin:0">🏆 Local leaderboard</h2><button class="secondary" id="clearScores">Clear scores</button></div>
+ <div id="leaderboard" style="margin-top:8px"></div>
+ <p class="hintline">Scores are saved only on this device and browser.</p>
+</section>
+<footer>Word Hunt · Free educational game</footer>
+</main>
+<div class="overlay" id="overlay"><div class="modal"><h2 id="resultTitle">Well done!</h2><p id="resultText"></p><button id="playAgain">Play again</button></div></div>
+<script>
+const LEVELS=[
+ {size:8,seconds:180,words:["APPLE","BREAD","CHAIR","PLANT","WATER"]},
+ {size:10,seconds:210,words:["JOURNEY","LIBRARY","RAINBOW","PICTURE","SCIENCE","FRIEND"]},
+ {size:12,seconds:240,words:["ADVENTURE","KNOWLEDGE","BUTTERFLY","IMPORTANT","DISCOVERY","LANGUAGE","MOUNTAIN"]}
+];
+const $=id=>document.getElementById(id);
+let level=0,grid=[],placements=[],found=new Set(),score=0,timeLeft=180,timerId=null,first=null,selected=[],dragging=false,finished=false,hintIndex=-1,audioCtx=null;
+const dirs=[[0,1],[1,0],[1,1],[-1,1],[0,-1],[-1,0],[-1,-1],[1,-1]];
+function rand(n){return Math.floor(Math.random()*n)}
+function makePuzzle(){
+ clearInterval(timerId); level=Number($("level").value); const cfg=LEVELS[level]; const n=cfg.size;
+ grid=Array.from({length:n},()=>Array(n).fill(""));placements=[];found.clear();score=0;timeLeft=cfg.seconds;first=null;selected=[];finished=false;hintIndex=-1;
+ for(const word of cfg.words){
+  let placed=false;
+  for(let tries=0;tries<1500&&!placed;tries++){
+   const [dr,dc]=dirs[rand(dirs.length)],r=rand(n),c=rand(n);
+   const er=r+dr*(word.length-1),ec=c+dc*(word.length-1);
+   if(er<0||er>=n||ec<0||ec>=n)continue;
+   let ok=true;for(let k=0;k<word.length;k++){const v=grid[r+dr*k][c+dc*k];if(v&&v!==word[k]){ok=false;break}}
+   if(!ok)continue;
+   for(let k=0;k<word.length;k++)grid[r+dr*k][c+dc*k]=word[k];
+   placements.push({word,cells:Array.from({length:word.length},(_,k)=>[r+dr*k,c+dc*k])});placed=true;
+  }
+ }
+ for(let r=0;r<n;r++)for(let c=0;c<n;c++)if(!grid[r][c])grid[r][c]="ABCDEFGHIJKLMNOPQRSTUVWXYZ"[rand(26)];
+ $("message").textContent="";$("hintText").textContent="Select the first and last letters of a hidden word.";
+ render();updateStats();startTimer();
+}
+function render(){
+ const n=grid.length,el=$("grid");el.style.gridTemplateColumns=`repeat(${n},1fr)`;el.innerHTML="";
+ const foundCells=new Set(placements.filter(p=>found.has(p.word)).flatMap(p=>p.cells.map(x=>x.join(","))));
+ const hintCells=hintIndex>=0?placements[hintIndex].cells.map(x=>x.join(",")):[];
+ for(let r=0;r<n;r++)for(let c=0;c<n;c++){
+  const b=document.createElement("button");b.className="cell";b.type="button";b.textContent=grid[r][c];b.dataset.r=r;b.dataset.c=c;b.setAttribute("aria-label",grid[r][c]);
+  if(foundCells.has(`${r},${c}`))b.classList.add("found");
+  if(selected.some(x=>x[0]===r&&x[1]===c))b.classList.add("selected");
+  if(hintCells.includes(`${r},${c}`)&&!found.has(placements[hintIndex].word))b.classList.add("hint");
+  b.addEventListener("click",()=>tapCell(r,c));
+  el.appendChild(b);
+ }
+ $("words").innerHTML="";LEVELS[level].words.forEach(w=>{const s=document.createElement("span");s.className="word"+(found.has(w)?" done":"");s.textContent=(found.has(w)?"✓ ":"")+w;$("words").appendChild(s)});
+}
+function renderSelection(){document.querySelectorAll(".cell").forEach(b=>{const r=+b.dataset.r,c=+b.dataset.c;b.classList.toggle("selected",selected.some(x=>x[0]===r&&x[1]===c))})}
+function extendSelection(r,c){if(!first)return;const dr=r-first[0],dc=c-first[1];if(!(dr===0||dc===0||Math.abs(dr)===Math.abs(dc)))return;const steps=Math.max(Math.abs(dr),Math.abs(dc));const sr=Math.sign(dr),sc=Math.sign(dc);selected=Array.from({length:steps+1},(_,k)=>[first[0]+sr*k,first[1]+sc*k]);renderSelection()}
+function tapCell(r,c){
+ if(!first){first=[r,c];selected=[[r,c]];renderSelection();return}
+ extendSelection(r,c);checkSelection();
+}
+function checkSelection(){
+ if(!selected.length)return;const value=selected.map(([r,c])=>grid[r][c]).join("");
+ const reverse=value.split("").reverse().join("");
+ const match=placements.find(p=>!found.has(p.word)&&(p.word===value||p.word===reverse));
+ if(match){found.add(match.word);score+=match.word.length*10+Math.max(0,Math.floor(timeLeft/10));$("message").textContent=`Great! ${match.word} found. +${match.word.length*10} points`;sound(true);hintIndex=-1;
+ }else{$("message").textContent="Not a word in this puzzle. Try again.";sound(false)}
+ first=null;selected=[];updateStats();render();
+ if(found.size===LEVELS[level].words.length)endGame(true);
+}
+function updateStats(){$("score").textContent=score;$("timer").textContent=`${String(Math.floor(timeLeft/60)).padStart(2,"0")}:${String(timeLeft%60).padStart(2,"0")}`;$("progress").textContent=`${found.size}/${LEVELS[level].words.length}`}
+function startTimer(){timerId=setInterval(()=>{if(finished)return;timeLeft--;updateStats();if(timeLeft<=0)endGame(false)},1000)}
+function endGame(won){if(finished)return;finished=true;clearInterval(timerId);if(won){score+=timeLeft*2;$("message").textContent="Amazing! You found every word!";sound(true)}saveScore();$("resultTitle").textContent=won?"🎉 Level completed!":"⏰ Time is up!";$("resultText").textContent=`Your score: ${score}. You found ${found.size} of ${LEVELS[level].words.length} words.`;$("overlay").style.display="grid";updateStats();renderLeaderboard()}
+function saveScore(){const list=JSON.parse(localStorage.getItem("wordhunt_scores")||"[]");list.push({score,level:level+1,date:new Date().toLocaleDateString()});list.sort((a,b)=>b.score-a.score);localStorage.setItem("wordhunt_scores",JSON.stringify(list.slice(0,10)))}
+function renderLeaderboard(){const list=JSON.parse(localStorage.getItem("wordhunt_scores")||"[]");$("leaderboard").innerHTML=list.length?list.map((x,i)=>`<div class="leader-row"><span>${i+1}. Level ${x.level} · ${x.date}</span><strong>${x.score} pts</strong></div>`).join(""):'<p class="hintline">No scores yet. Complete a game to appear here!</p>'}
+function sound(correct){try{audioCtx=audioCtx||new(window.AudioContext||window.webkitAudioContext)();const o=audioCtx.createOscillator(),g=audioCtx.createGain();o.connect(g);g.connect(audioCtx.destination);o.frequency.value=correct?660:220;o.type="sine";g.gain.setValueAtTime(.12,audioCtx.currentTime);g.gain.exponentialRampToValueAtTime(.001,audioCtx.currentTime+.18);o.start();o.stop(audioCtx.currentTime+.18)}catch(e){}}
+$("hintBtn").onclick=()=>{const remaining=placements.map((p,i)=>({...p,i})).filter(p=>!found.has(p.word));if(!remaining.length)return;$("message").textContent="Hint: look for the highlighted word.";hintIndex=remaining[0].i;render()};
+$("newBtn").onclick=makePuzzle;$("level").onchange=makePuzzle;$("playAgain").onclick=()=>{$("overlay").style.display="none";makePuzzle()};
+$("clearScores").onclick=()=>{if(confirm("Clear all saved scores on this device?")){localStorage.removeItem("wordhunt_scores");renderLeaderboard()}};
+if("serviceWorker" in navigator && location.protocol.startsWith("http"))navigator.serviceWorker.register("./sw.js").catch(()=>{});
+renderLeaderboard();makePuzzle();
+</script>
+</body></html>
